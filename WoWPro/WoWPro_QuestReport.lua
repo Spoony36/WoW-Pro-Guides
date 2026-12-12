@@ -48,6 +48,12 @@ local function Available(value)
     return value ~= nil and not (_G.issecretvalue and _G.issecretvalue(value))
 end
 
+local function SameQuestTitle(first, second)
+    first = first:gsub("^A%s+", "")
+    second = second:gsub("^A%s+", "")
+    return first == second
+end
+
 local function DialogNPC()
     local guid = _G.UnitGUID("questnpc")
     if not Available(guid) or type(guid) ~= "string" then return nil end
@@ -212,7 +218,7 @@ function WoWPro.CheckQuestReport(action, qid)
             :format(index, tostring(WoWPro.QID[index]), qid, matchReason)
     end
     if compareTitles and WoWPro.action[index] == action and (idMatched and tonumber(WoWPro.QID[index]) == qid or matchReason) and
-        title and title ~= "" and title ~= WoWPro.step[index] then
+        title and title ~= "" and not SameQuestTitle(WoWPro.step[index], title) then
         lines[#lines + 1] = ("Step %d quest name: guide %q; game %q.")
             :format(index, WoWPro.step[index], title)
     end
